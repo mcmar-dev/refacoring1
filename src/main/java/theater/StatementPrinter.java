@@ -30,15 +30,23 @@ public class StatementPrinter {
 
             // print line for this order
             result.append(String.format("  %s: %s (%s seats)%n", getPlay(p).getName(),
-                    NumberFormat.getCurrencyInstance(Locale.US)
-                            .format(getAmount(p) / (double) Constants.PERCENT_FACTOR), p.getAudience()));
+                    usd(getAmount(p)), p.getAudience()));
         }
         result.append(String.format(
                 "Amount owed is %s%n",
-                NumberFormat.getCurrencyInstance(Locale.US)
-                        .format(getTotalAmount() / (double) Constants.PERCENT_FACTOR)));
+                usd(getTotalAmount())));
         result.append(String.format("You earned %s credits%n", getTotalVolumeCredits()));
         return result.toString();
+    }
+
+    /**
+     * Formats a monetary amount in US dollars from an integer amount of cents.
+     * @param amountInCents the amount expressed in cents
+     * @return the amount formatted as a currency string in Locale.US
+     */
+    private String usd(int amountInCents) {
+        return NumberFormat.getCurrencyInstance(Locale.US)
+                .format(amountInCents / (double) Constants.PERCENT_FACTOR);
     }
 
     private int getAmount(Performance performance) {
