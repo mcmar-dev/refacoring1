@@ -33,15 +33,7 @@ public class StatementPrinter {
         for (Performance p : invoice.getPerformances()) {
 
             // add volume credits
-            volumeCredits += baseVolumeCredits(getPlay(p), p);
-            // add extra credit for every five comedy attendees
-            if (Constants.TYPE_COMEDY.equals(getPlay(p).getType())) {
-                volumeCredits += p.getAudience() / Constants.COMEDY_EXTRA_VOLUME_FACTOR;
-            }
-            // add extra credit for pastoral attendees (half the audience)
-            if (Constants.TYPE_PASTORAL.equals(getPlay(p).getType())) {
-                volumeCredits += p.getAudience() / Constants.HALF_DIVISOR;
-            }
+            volumeCredits += getVolumeCredits(p);
 
             // print line for this order
             result.append(String.format("  %s: %s (%s seats)%n", getPlay(p).getName(),
@@ -97,6 +89,19 @@ public class StatementPrinter {
 
     private Play getPlay(Performance performance) {
         return plays.get(performance.getPlayID());
+    }
+
+    private int getVolumeCredits(Performance performance) {
+        int credits = baseVolumeCredits(getPlay(performance), performance);
+        // add extra credit for every five comedy attendees
+        if (Constants.TYPE_COMEDY.equals(getPlay(performance).getType())) {
+            credits += performance.getAudience() / Constants.COMEDY_EXTRA_VOLUME_FACTOR;
+        }
+        // add extra credit for pastoral attendees (half the audience)
+        if (Constants.TYPE_PASTORAL.equals(getPlay(performance).getType())) {
+            credits += performance.getAudience() / Constants.HALF_DIVISOR;
+        }
+        return credits;
     }
 
     private int baseVolumeCredits(Play play, Performance performance) {
