@@ -31,25 +31,22 @@ public class StatementPrinter {
         final NumberFormat frmt = NumberFormat.getCurrencyInstance(Locale.US);
 
         for (Performance p : invoice.getPerformances()) {
-            final Play play = plays.get(p.getPlayID());
-
-            final int thisAmount = computeAmount(play, p);
 
             // add volume credits
-            volumeCredits += baseVolumeCredits(play, p);
+            volumeCredits += baseVolumeCredits(getPlay(p), p);
             // add extra credit for every five comedy attendees
-            if (Constants.TYPE_COMEDY.equals(play.getType())) {
+            if (Constants.TYPE_COMEDY.equals(getPlay(p).getType())) {
                 volumeCredits += p.getAudience() / Constants.COMEDY_EXTRA_VOLUME_FACTOR;
             }
             // add extra credit for pastoral attendees (half the audience)
-            if (Constants.TYPE_PASTORAL.equals(play.getType())) {
+            if (Constants.TYPE_PASTORAL.equals(getPlay(p).getType())) {
                 volumeCredits += p.getAudience() / Constants.HALF_DIVISOR;
             }
 
             // print line for this order
-            result.append(String.format("  %s: %s (%s seats)%n", play.getName(),
-                    frmt.format(thisAmount / (double) Constants.PERCENT_FACTOR), p.getAudience()));
-            totalAmount += thisAmount;
+            result.append(String.format("  %s: %s (%s seats)%n", getPlay(p).getName(),
+                    frmt.format(getAmount(p) / (double) Constants.PERCENT_FACTOR), p.getAudience()));
+            totalAmount += getAmount(p);
         }
         result.append(String.format(
                 "Amount owed is %s%n",
@@ -58,7 +55,8 @@ public class StatementPrinter {
         return result.toString();
     }
 
-    private int computeAmount(Play play, Performance performance) {
+    private int getAmount(Performance performance) {
+        final Play play = getPlay(performance);
         int result;
         switch (play.getType()) {
             case Constants.TYPE_TRAGEDY:
@@ -95,6 +93,10 @@ public class StatementPrinter {
                 throw new RuntimeException(String.format("unknown type: %s", play.getType()));
         }
         return result;
+    }
+
+    private Play getPlay(Performance performance) {
+        return plays.get(performance.getPlayID());
     }
 
     private int baseVolumeCredits(Play play, Performance performance) {
