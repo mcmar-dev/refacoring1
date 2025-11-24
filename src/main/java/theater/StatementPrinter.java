@@ -22,28 +22,22 @@ public class StatementPrinter {
      * @throws RuntimeException if one of the play types is not known
      */
     public String statement() {
-        int totalAmount = 0;
-        int volumeCredits = 0;
         final StringBuilder result = new StringBuilder(
                 "Statement for " + invoice.getCustomer() + System.lineSeparator()
         );
 
         for (Performance p : invoice.getPerformances()) {
 
-            // add volume credits
-            volumeCredits += getVolumeCredits(p);
-
             // print line for this order
             result.append(String.format("  %s: %s (%s seats)%n", getPlay(p).getName(),
                     NumberFormat.getCurrencyInstance(Locale.US)
                             .format(getAmount(p) / (double) Constants.PERCENT_FACTOR), p.getAudience()));
-            totalAmount += getAmount(p);
         }
         result.append(String.format(
                 "Amount owed is %s%n",
                 NumberFormat.getCurrencyInstance(Locale.US)
-                        .format(totalAmount / (double) Constants.PERCENT_FACTOR)));
-        result.append(String.format("You earned %s credits%n", volumeCredits));
+                        .format(getTotalAmount() / (double) Constants.PERCENT_FACTOR)));
+        result.append(String.format("You earned %s credits%n", getTotalVolumeCredits()));
         return result.toString();
     }
 
@@ -102,6 +96,22 @@ public class StatementPrinter {
             credits += performance.getAudience() / Constants.HALF_DIVISOR;
         }
         return credits;
+    }
+
+    private int getTotalVolumeCredits() {
+        int total = 0;
+        for (Performance p : invoice.getPerformances()) {
+            total += getVolumeCredits(p);
+        }
+        return total;
+    }
+
+    private int getTotalAmount() {
+        int total = 0;
+        for (Performance p : invoice.getPerformances()) {
+            total += getAmount(p);
+        }
+        return total;
     }
 
     private int baseVolumeCredits(Play play, Performance performance) {
